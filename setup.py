@@ -25,7 +25,7 @@ class BinaryDistribution(Distribution):
 
 # should be name="raylib"+NAME but then Github doesn't track dependants
 setup(
-    name="raylib",
+    name="raylib"+NAME,
     version=VERSION,
     description="Python CFFI bindings for Raylib",
     long_description=README,
@@ -33,19 +33,15 @@ setup(
     url="https://github.com/electronstudio/raylib-python-cffi",
     author="Electron Studio",
     author_email="github@electronstudio.co.uk",
-    license="EPL-2.0",
     classifiers=[
-        "License :: OSI Approved :: Eclipse Public License 2.0 (EPL-2.0)",
         "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.14",
         "Programming Language :: Python :: 3.13",
         "Programming Language :: Python :: 3.12",
-        "Programming Language :: Python :: 3.11",
-        "Programming Language :: Python :: 3.10",
     ],
     packages=["raylib", "pyray"],
     include_package_data=True,
-    setup_requires=["cffi>=1.17.1"],
-    install_requires=["cffi>=1.17.1"],
+    install_requires=["cffi>=1.15.1"],
     distclass=BinaryDistribution,
     cffi_modules=["raylib/build.py:ffibuilder"]
 )

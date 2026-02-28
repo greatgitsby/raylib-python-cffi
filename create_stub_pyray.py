@@ -32,7 +32,8 @@ for filename in (Path("raylib.json"), Path("raymath.json"), Path("rlgl.json"), P
             known_structs[st["name"]] = st
     for e in js['enums']:
         if e['name'] and e['values']:
-            print ("class "+e['name']+"(int):")
+            print("class "+e['name']+"(int):")
+            print(f'    """{e['description']}."""')
             for value in e['values']:
                 print("    "+value['name']+" = "+str(value['value']))
             print("")
@@ -78,10 +79,11 @@ def ctype_to_python_type(t):
 
 
 print("""from typing import Any
-
+from warnings import deprecated
 import _cffi_backend # type: ignore
 
 ffi: _cffi_backend.FFI
+PhysicsShapeType = int
 """)
 
 # These words can be used for c arg names, but not in python
@@ -118,8 +120,11 @@ for name, attr in getmembers(rl):
         if 'description' in json_object:
             description = json_object['description']
 
-        print(
-            f'def {uname}({sig}) -> {ctype_to_python_type(return_type)}:\n        """{description}"""\n        ...')
+        if 'physics' in uname:
+            print('@deprecated("Raylib no longer recommends the use of Physac library")')
+        print(f'def {uname}({sig}) -> {ctype_to_python_type(return_type)}:')
+        print(f'    """{description}."""')
+        print(f'    ...')
 
     elif str(type(attr)) == "<class '_cffi_backend._CDataBase'>":
         return_type = ffi.typeof(attr).result.cname
@@ -144,7 +149,7 @@ for struct in ffi.list_types()[0]:
             print("weird empty struct, skipping " + struct, file=sys.stderr)
             continue
         print(f"class {struct}:")
-        print(f'    """ struct """')
+        print(f'    """{known_structs[struct]['description']}."""')
         sig = ""
         for arg in ffi.typeof(struct).fields:
             ptype = ctype_to_python_type(arg[1].type.cname)
